@@ -177,6 +177,41 @@ select option{background:var(--bg2)}
   .brand{display:none}
   .ag-cols{grid-template-columns:1fr}
 }
+
+/* ── Week task pills ── */
+.wk-task-pills-area{padding:4px 6px 4px;border-top:1px solid var(--border)}
+.wk-task-pill{display:flex;align-items:center;gap:3px;border-radius:4px;padding:2px 5px;font-size:10px;font-weight:500;margin-bottom:2px;cursor:pointer;transition:background .1s;overflow:hidden}
+.wk-task-pill:hover{background:var(--bg3)}
+.wk-task-pill.completed{opacity:.45}
+.wk-task-pill.completed span:last-child{text-decoration:line-through}
+.wk-task-pill.failed{background:rgba(226,75,74,.15)}
+
+/* ── Month task pills ── */
+.mo-task-pill{font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bg3);color:var(--text2);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px}
+.mo-task-pill.completed{opacity:.45;text-decoration:line-through}
+.mo-task-pill.failed{background:rgba(226,75,74,.15);color:var(--text)}
+
+/* ── Mobile week: horizontally scrollable ── */
+@media(max-width:768px){
+  #week-grid{overflow-x:auto}
+  .wk-col{min-width:80px}
+  #week-view::after{content:'';position:absolute;top:50px;right:0;bottom:0;width:28px;background:linear-gradient(to right,transparent,var(--bg));pointer-events:none;z-index:1}
+}
+
+/* ── Task reminder popup ── */
+#task-popup-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#task-popup-overlay.open{opacity:1;pointer-events:all}
+#task-popup{background:var(--sheet-bg);border:1px solid var(--border);border-radius:var(--radius);padding:24px 20px 20px;width:min(420px,92vw);max-height:80vh;overflow-y:auto}
+.popup-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.popup-section-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px;padding:4px 8px;border-radius:4px}
+.popup-section-hdr:first-child{margin-top:0}
+.popup-section-hdr.today{background:rgba(226,75,74,.18);color:#E24B4A}
+.popup-section-hdr.tomorrow{background:rgba(239,159,39,.18);color:#EF9F27}
+.popup-section-hdr.overdue{background:rgba(180,30,30,.25);color:#c0392b}
+.popup-task-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.popup-task-note{font-size:11px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+#popup-ok{margin-top:18px;width:100%;padding:11px;background:var(--accent);color:#fff;border-radius:var(--radius-sm);font-weight:600;font-size:14px;transition:opacity .15s}
+#popup-ok:hover{opacity:.85}
 </style>
 </head>
 <body>
@@ -284,6 +319,15 @@ select option{background:var(--bg2)}
 
 <button id="fab">+</button>
 <div id="toast"></div>
+
+<!-- Task reminder popup -->
+<div id="task-popup-overlay">
+  <div id="task-popup">
+    <div class="popup-title">⚠ Rappel de tâches</div>
+    <div id="popup-content"></div>
+    <button id="popup-ok">OK, compris</button>
+  </div>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -401,17 +445,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const end    = new Date(start); end.setDate(start.getDate()+6);
     const today  = todayISO();
     const mobile = window.innerWidth <= 768;
-    const nDays  = mobile ? 3 : 7;
 
     document.getElementById('wk-label').textContent =
       start.getDate()+' '+MONTHS[start.getMonth()].slice(0,3)+
       ' – '+end.getDate()+' '+MONTHS[end.getMonth()].slice(0,3)+' '+end.getFullYear();
 
     const grid = document.getElementById('week-grid');
-    grid.style.gridTemplateColumns = `repeat(${nDays},1fr)`;
+    grid.style.gridTemplateColumns = mobile ? 'repeat(7,minmax(80px,1fr))' : 'repeat(7,1fr)';
     grid.innerHTML = '';
 
-    for (let i=0; i<nDays; i++) {
+    let todayCol = null;
+    for (let i=0; i<7; i++) {
       const d   = new Date(start); d.setDate(start.getDate()+i);
       const iso = toISO(d);
       const dp  = plans.filter(p => p.date===iso).sort((a,b) => a.timeStart.localeCompare(b.timeStart));
@@ -419,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const col = document.createElement('div');
       col.className = 'wk-col'+(iso===today ? ' today' : '');
+      if (iso===today) todayCol = col;
 
       const hdr = document.createElement('div');
       hdr.className = 'wk-day-hdr';
@@ -443,8 +488,39 @@ document.addEventListener('DOMContentLoaded', () => {
         body.appendChild(pill);
       });
       col.appendChild(body);
+
+      if (dt.length) {
+        const taskArea = document.createElement('div');
+        taskArea.className = 'wk-task-pills-area';
+        const extra = dt.length > 3 ? dt.length-2 : 0;
+        const shown = extra > 0 ? dt.slice(0,2) : dt;
+        shown.forEach(t => {
+          const pill = document.createElement('div');
+          pill.className = 'wk-task-pill '+t.status;
+          pill.innerHTML = `<span class="pri-dot" style="background:${PRI_COLORS[t.priority]};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>`;
+          pill.title = t.title;
+          pill.addEventListener('click', e => { e.stopPropagation(); openDay(iso); });
+          taskArea.appendChild(pill);
+        });
+        if (extra > 0) {
+          const more = document.createElement('div');
+          more.className = 'wk-task-pill';
+          more.style.color = 'var(--text3)';
+          more.textContent = '+'+extra+' autre'+(extra>1?'s':'');
+          more.addEventListener('click', e => { e.stopPropagation(); openDay(iso); });
+          taskArea.appendChild(more);
+        }
+        col.appendChild(taskArea);
+      }
+
       col.addEventListener('click', () => openDay(iso));
       grid.appendChild(col);
+    }
+
+    if (mobile && todayCol) {
+      requestAnimationFrame(() => {
+        grid.scrollLeft = todayCol.offsetLeft - Math.max(0, (grid.clientWidth - todayCol.offsetWidth) / 2);
+      });
     }
   }
 
@@ -502,8 +578,17 @@ document.addEventListener('DOMContentLoaded', () => {
         more.textContent='+'+(dp.length-2)+' autre'+(dp.length-2>1?'s':''); cell.appendChild(more);
       }
       if (dt.length) {
-        const badge=document.createElement('div'); badge.className='mo-task-badge';
-        badge.textContent=dt.length+' tâche'+(dt.length>1?'s':''); cell.appendChild(badge);
+        const extra = dt.length > 2 ? dt.length-2 : 0;
+        const shown = extra > 0 ? dt.slice(0,2) : dt;
+        shown.forEach(t => {
+          const pill=document.createElement('div'); pill.className='mo-task-pill '+t.status;
+          pill.innerHTML=`<span class="pri-dot" style="background:${PRI_COLORS[t.priority]};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</span>`;
+          pill.title=t.title; cell.appendChild(pill);
+        });
+        if (extra > 0) {
+          const more=document.createElement('div'); more.className='mo-task-badge';
+          more.textContent='+'+extra+' tâche'+(extra>1?'s':''); cell.appendChild(more);
+        }
       }
       cell.addEventListener('click', () => openDay(iso));
       grid.appendChild(cell);
@@ -893,6 +978,85 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── FAB ── */
   document.getElementById('fab').addEventListener('click', () => openChoice());
+
+  /* ════════════════════════════════════
+     SWIPE NAVIGATION
+  ════════════════════════════════════ */
+  function addSwipe(el, onLeft, onRight, scrollChild) {
+    let sx, sy, st;
+    el.addEventListener('touchstart', e => {
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      st = e.target;
+    }, {passive:true});
+    el.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dy) < 30) {
+        if (scrollChild && scrollChild.scrollWidth > scrollChild.clientWidth && scrollChild.contains(st)) return;
+        if (dx < 0) onLeft(); else onRight();
+      }
+    }, {passive:true});
+  }
+
+  addSwipe(document.getElementById('week-view'),
+    () => { wkOffset++; renderWeek(); },
+    () => { wkOffset--; renderWeek(); },
+    document.getElementById('week-grid')
+  );
+  addSwipe(document.getElementById('month-view'),
+    () => { moOffset++; renderMonth(); },
+    () => { moOffset--; renderMonth(); }
+  );
+
+  /* ════════════════════════════════════
+     TASK REMINDER POPUP
+  ════════════════════════════════════ */
+  (function checkAndShowPopup() {
+    if (sessionStorage.getItem('planner_popup_dismissed')) return;
+    const today = todayISO();
+    const tmr = new Date(); tmr.setDate(tmr.getDate()+1);
+    const tmrISO = toISO(tmr);
+
+    const todayTasks    = tasks.filter(t => t.date===today && t.status==='active');
+    const tomorrowTasks = tasks.filter(t => t.date===tmrISO && t.status==='active');
+    const overdueTasks  = tasks.filter(t => t.date<today && t.status==='failed');
+
+    if (!todayTasks.length && !tomorrowTasks.length && !overdueTasks.length) return;
+
+    const content = document.getElementById('popup-content');
+    function addSection(cls, label, items, noteFn) {
+      const hdr = document.createElement('div');
+      hdr.className = 'popup-section-hdr '+cls;
+      hdr.textContent = label;
+      content.appendChild(hdr);
+      items.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'popup-task-row';
+        const dot   = `<span class="pri-dot" style="background:${PRI_COLORS[t.priority]};flex-shrink:0"></span>`;
+        const badge = `<span class="cat-badge" style="background:${CAT_COLORS[t.category]||CAT_COLORS.other}">${CAT_LABELS[t.category]||'Autre'}</span>`;
+        const note  = noteFn ? `<span class="popup-task-note">${noteFn(t)}</span>` : '';
+        row.innerHTML = `${dot}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>${badge}${note}`;
+        content.appendChild(row);
+      });
+    }
+
+    if (todayTasks.length)    addSection('today',    "Aujourd'hui", todayTasks,    () => "Due aujourd'hui");
+    if (tomorrowTasks.length) addSection('tomorrow', 'Demain',      tomorrowTasks, () => 'Due demain');
+    if (overdueTasks.length)  addSection('overdue',  'En retard',   overdueTasks,  t => {
+      const days = Math.floor((new Date(today) - new Date(t.date)) / 86400000);
+      return 'En retard de '+days+' jour'+(days>1?'s':'');
+    });
+
+    const overlay = document.getElementById('task-popup-overlay');
+    overlay.classList.add('open');
+    function dismiss() {
+      sessionStorage.setItem('planner_popup_dismissed','1');
+      overlay.classList.remove('open');
+    }
+    document.getElementById('popup-ok').addEventListener('click', dismiss);
+    overlay.addEventListener('click', e => { if (e.target===overlay) dismiss(); });
+  })();
 
   /* ── Initial render ── */
   renderWeek();
