@@ -198,6 +198,79 @@ select option{background:var(--bg2)}
   #week-view::after{content:'';position:absolute;top:50px;right:0;bottom:0;width:28px;background:linear-gradient(to right,transparent,var(--bg));pointer-events:none;z-index:1}
 }
 
+/* ── Grades ── */
+#grades-view{overflow-y:auto;padding:16px}
+.gr-summary-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gr-avg-big{font-size:36px;font-weight:800;font-family:var(--font-mono);line-height:1}
+.gr-avg-big.green{color:#4caf50}
+.gr-avg-big.amber{color:#EF9F27}
+.gr-avg-big.red{color:#E24B4A}
+.gr-avg-label{font-size:12px;color:var(--text2);margin-top:3px}
+.gr-credits-info{font-size:13px;color:var(--text2)}
+.gr-status-badge,.gr-pf-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px}
+.gr-status-badge.pass,.gr-pf-badge.pass{background:rgba(76,175,80,.18);color:#4caf50}
+.gr-status-badge.warn,.gr-pf-badge.warn{background:rgba(239,159,39,.18);color:#EF9F27}
+.gr-status-badge.fail,.gr-pf-badge.fail{background:rgba(226,75,74,.18);color:#E24B4A}
+.gr-pf-badge.none{background:var(--bg3);color:var(--text3)}
+.gr-add-subj-btn{margin-left:auto;background:var(--accent);color:#fff;padding:8px 16px;border-radius:var(--radius-sm);font-weight:600;font-size:13px;flex-shrink:0}
+.gr-cards{display:flex;flex-direction:column;gap:12px}
+.gr-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.gr-card-hdr{padding:14px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gr-card-name{font-weight:700;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-ects-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--bg3);color:var(--text2);flex-shrink:0}
+.gr-regle-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(147,51,234,.2);color:#a855f7;flex-shrink:0}
+.gr-card-avg{font-size:22px;font-weight:800;font-family:var(--font-mono);flex-shrink:0}
+.gr-card-avg.green{color:#4caf50}
+.gr-card-avg.amber{color:#EF9F27}
+.gr-card-avg.red{color:#E24B4A}
+.gr-obj-badge{font-size:11px;color:var(--text3);flex-shrink:0}
+.gr-edit-btn{font-size:15px;color:var(--text3);padding:4px 8px;flex-shrink:0;border-radius:6px;transition:background .15s}
+.gr-edit-btn:hover{background:var(--bg3);color:var(--text)}
+.gr-card-body{padding:0 16px 16px;border-top:1px solid var(--border)}
+.gr-win-note{font-size:12px;color:#4caf50;font-weight:600;padding:8px 0 4px}
+.gr-formula-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);padding:10px 0 6px;display:block}
+.gr-formula-lbl.winning{color:#4caf50}
+.gr-formula-row{display:flex;gap:16px}
+.gr-formula-section{flex:1;min-width:0}
+.gr-formula-section.winning{background:rgba(76,175,80,.06);border-radius:var(--radius-sm);padding:8px}
+.gr-comp-table{width:100%;border-collapse:collapse}
+.gr-comp-table th{font-size:11px;font-weight:600;color:var(--text3);text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--border)}
+.gr-comp-table th.right{text-align:right}
+.gr-comp-table td{padding:6px 8px 6px 0;font-size:13px;vertical-align:middle}
+.gr-comp-table td.right{text-align:right}
+.gr-weight-tag{font-size:11px;color:var(--text3);font-family:var(--font-mono)}
+.gr-grade-input{width:80px;padding:5px 8px;font-size:13px;font-family:var(--font-mono);text-align:center;border-radius:var(--radius-sm);background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);transition:border-color .15s}
+.gr-grade-input:focus{border-color:var(--accent);outline:none}
+.gr-grade-input.graded{border-color:var(--accent)}
+.gr-target-box-wrap{margin-top:8px}
+.gr-target-box{padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg3);font-size:12px;border-left:3px solid var(--border);margin-top:6px}
+.gr-target-box.achievable{border-left-color:#4caf50;color:#4caf50}
+.gr-target-box.impossible{border-left-color:#E24B4A;color:#E24B4A}
+.gr-target-box.done{border-left-color:var(--accent);color:var(--accent)}
+.gr-obj-row{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+
+/* ── Grades panel (slide from right) ── */
+#gr-panel-overlay{position:fixed;inset:0;z-index:340;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+#gr-panel-overlay.open{opacity:1;pointer-events:all}
+#gr-panel{position:fixed;top:0;right:0;bottom:0;z-index:341;width:min(480px,100vw);background:var(--sheet-bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;border-left:1px solid var(--border)}
+#gr-panel.open{transform:translateX(0)}
+.gr-panel-hdr{display:flex;align-items:center;height:var(--nav-h);border-bottom:1px solid var(--border);padding:0 16px;gap:12px;flex-shrink:0}
+.gr-panel-hdr h2{flex:1;font-size:15px;font-weight:700}
+#gr-panel-body{padding:16px 20px 32px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;flex:1}
+.gr-weight-sum{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.gr-weight-sum.ok{background:rgba(76,175,80,.18);color:#4caf50}
+.gr-weight-sum.bad{background:rgba(226,75,74,.18);color:#E24B4A}
+.gr-comp-list{display:flex;flex-direction:column;gap:8px}
+.gr-comp-row-edit{display:flex;gap:6px;align-items:center}
+.gr-comp-row-edit input{min-width:0}
+.gr-comp-row-edit .weight-in{width:64px;flex:none;text-align:center}
+.gr-remove-btn{color:#E24B4A;font-size:16px;padding:4px 6px;flex-shrink:0;line-height:1}
+.gr-add-comp-btn{font-size:12px;color:var(--accent);font-weight:600;padding:6px 0;text-align:left;margin-top:4px}
+.gr-formulas-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gr-formula-panel{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px}
+.gr-formula-panel-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:8px}
+@media(max-width:600px){.gr-formula-row{flex-direction:column}.gr-formulas-row{grid-template-columns:1fr}}
+
 /* ── Task reminder popup ── */
 #task-popup-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #task-popup-overlay.open{opacity:1;pointer-events:all}
@@ -222,6 +295,7 @@ select option{background:var(--bg2)}
     <button class="nav-tab active" data-tab="week">Semaine</button>
     <button class="nav-tab" data-tab="month">Mois</button>
     <button class="nav-tab" data-tab="agenda">Agenda</button>
+    <button class="nav-tab" data-tab="grades">Notes</button>
   </div>
   <button class="icon-btn" id="theme-btn">🌙</button>
   <button class="icon-btn" id="gear-btn">⚙️</button>
@@ -264,6 +338,19 @@ select option{background:var(--bg2)}
       </div>
     </div>
   </div>
+
+  <!-- Grades -->
+  <div class="view" id="grades-view"></div>
+</div>
+
+<!-- Grades panel -->
+<div id="gr-panel-overlay"></div>
+<div id="gr-panel">
+  <div class="gr-panel-hdr">
+    <button class="icon-btn" id="gr-panel-back" style="font-size:22px">‹</button>
+    <h2 id="gr-panel-title">Nouvelle matière</h2>
+  </div>
+  <div id="gr-panel-body"></div>
 </div>
 
 <!-- Day view -->
@@ -418,6 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b===btn));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(tab+'-view').classList.add('active');
+      document.getElementById('fab').style.display = tab === 'grades' ? 'none' : 'flex';
       renderCurrent();
     });
   });
@@ -425,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tab==='week')   renderWeek();
     if (tab==='month')  renderMonth();
     if (tab==='agenda') renderAgenda();
+    if (tab==='grades') renderGrades();
     if (dayDate) renderDayView();
   }
 
@@ -1057,6 +1146,470 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('popup-ok').addEventListener('click', dismiss);
     overlay.addEventListener('click', e => { if (e.target===overlay) dismiss(); });
   })();
+
+  /* ════════════════════════════════════
+     GRADES (Notes)
+  ════════════════════════════════════ */
+
+  // ── Data ──
+  let grades = (function() { try { return JSON.parse(localStorage.getItem('planner_grades')) || []; } catch(e) { return []; } })();
+
+  function saveGrades() { localStorage.setItem('planner_grades', JSON.stringify(grades)); }
+  let gradesSaveTimer;
+  function scheduleGradesSave() { clearTimeout(gradesSaveTimer); gradesSaveTimer = setTimeout(saveGrades, 500); }
+
+  // ── Calculation helpers ──
+  function calcFormulaAvg(components) {
+    const graded = components.filter(c => c.grade !== null && c.grade !== '' && c.grade !== undefined);
+    if (!graded.length) return null;
+    return graded.reduce((s, c) => s + parseFloat(c.grade) * c.weight / 100, 0);
+  }
+
+  function calcSubjectAvg(subj) {
+    if (subj.regleMax) {
+      const f1 = calcFormulaAvg(subj.regleMaxFormulas[0]);
+      const f2 = calcFormulaAvg(subj.regleMaxFormulas[1]);
+      if (f1 === null && f2 === null) return { avg: null, formula: null, f1: null, f2: null };
+      const f1v = f1 !== null ? f1 : -Infinity;
+      const f2v = f2 !== null ? f2 : -Infinity;
+      return f1v >= f2v ? { avg: f1, formula: 1, f1, f2 } : { avg: f2, formula: 2, f1, f2 };
+    }
+    return { avg: calcFormulaAvg(subj.components), formula: null, f1: null, f2: null };
+  }
+
+  function calcGeneralAvg() {
+    let tw = 0, tc = 0;
+    grades.forEach(s => { const { avg } = calcSubjectAvg(s); if (avg !== null) { tw += avg * s.credits; tc += s.credits; } });
+    return tc ? tw / tc : null;
+  }
+
+  function grAvgColor(v) { return v === null ? '' : v >= 12 ? 'green' : v >= 10 ? 'amber' : 'red'; }
+  function grSubjStatus(v) { return v === null ? 'none' : v >= 10 ? 'pass' : v >= 8 ? 'warn' : 'fail'; }
+  function grFmt(v) { return v === null ? '—' : v.toFixed(1); }
+
+  // ── Summary bar live update ──
+  function updateGrSummaryBar() {
+    const genAvg = calcGeneralAvg();
+    const totalCred = grades.reduce((s, g) => s + g.credits, 0);
+    const counted = grades.reduce((s, g) => { const {avg} = calcSubjectAvg(g); return s + (avg !== null ? g.credits : 0); }, 0);
+    const avgEl = document.querySelector('.gr-avg-big');
+    if (!avgEl) return;
+    avgEl.className = 'gr-avg-big ' + grAvgColor(genAvg);
+    avgEl.innerHTML = grFmt(genAvg) + '<span style="font-size:16px;font-weight:400;color:var(--text2)">/20</span>';
+    const credEl = document.querySelector('.gr-credits-info');
+    if (credEl) credEl.textContent = counted + '/' + totalCred + ' crédits notés';
+    const stEl = document.querySelector('.gr-overall-status');
+    if (!stEl) return;
+    if (genAvg !== null) {
+      const s = grSubjStatus(genAvg);
+      stEl.className = 'gr-status-badge gr-overall-status ' + s;
+      stEl.textContent = s === 'pass' ? 'Admis' : s === 'warn' ? 'En danger' : 'Échec';
+      stEl.style.display = '';
+    } else { stEl.style.display = 'none'; }
+  }
+
+  // ── Card live update (without re-rendering inputs) ──
+  function updateCardDisplays(subjId) {
+    const subj = grades.find(g => g.id === subjId);
+    if (!subj) return;
+    const { avg, formula, f1, f2 } = calcSubjectAvg(subj);
+    const card = document.querySelector('.gr-card[data-id="' + subjId + '"]');
+    if (!card) return;
+    const avgEl = card.querySelector('.gr-card-avg');
+    if (avgEl) { avgEl.textContent = grFmt(avg); avgEl.className = 'gr-card-avg ' + grAvgColor(avg); }
+    const pfEl = card.querySelector('.gr-pf-badge');
+    if (pfEl) {
+      const s = grSubjStatus(avg);
+      pfEl.className = 'gr-pf-badge ' + s;
+      pfEl.textContent = s === 'pass' ? 'Validé' : s === 'warn' ? 'En danger' : s === 'fail' ? 'Échec' : '—';
+    }
+    if (subj.regleMax) {
+      const winNote = card.querySelector('.gr-win-note');
+      if (winNote) winNote.textContent = formula !== null ? 'Formule ' + formula + ' appliquée' : '';
+      [0, 1].forEach(fi => {
+        const fAvg = fi === 0 ? f1 : f2;
+        const lbl = card.querySelector('.gr-formula-lbl[data-fi="' + fi + '"]');
+        if (lbl) { lbl.className = 'gr-formula-lbl' + (formula === fi + 1 ? ' winning' : ''); lbl.textContent = 'Formule ' + (fi + 1) + (fAvg !== null ? ' · ' + grFmt(fAvg) : ''); }
+        const sec = card.querySelector('.gr-formula-section[data-fi="' + fi + '"]');
+        if (sec) sec.className = 'gr-formula-section' + (formula === fi + 1 ? ' winning' : '');
+      });
+    }
+    // Rebuild target box
+    const body = card.querySelector('.gr-card-body');
+    const objRow = card.querySelector('.gr-obj-row');
+    const old = card.querySelector('.gr-target-box-wrap');
+    if (old) old.remove();
+    const newWrap = buildTargetBox(subj);
+    if (newWrap && body) { if (objRow) body.insertBefore(newWrap, objRow); else body.appendChild(newWrap); }
+    updateGrSummaryBar();
+  }
+
+  // ── Target calculator ──
+  function buildTargetBox(subj) {
+    if (subj.regleMax || !subj.objectiveGrade) return null;
+    const comps = subj.components;
+    const graded = comps.filter(c => c.grade !== null && c.grade !== '' && c.grade !== undefined);
+    const ungraded = comps.filter(c => c.grade === null || c.grade === '' || c.grade === undefined);
+    if (!graded.length || !ungraded.length) return null;
+    const obj = subj.objectiveGrade;
+    const gradedSum = graded.reduce((s, c) => s + parseFloat(c.grade) * c.weight / 100, 0);
+    const remWeight = ungraded.reduce((s, c) => s + c.weight, 0);
+    const needed = (obj - gradedSum) / (remWeight / 100);
+    const wrap = document.createElement('div'); wrap.className = 'gr-target-box-wrap';
+    const box = document.createElement('div');
+    box.className = 'gr-target-box ' + (needed > 20 ? 'impossible' : needed <= 0 ? 'done' : 'achievable');
+    if (needed > 20) box.textContent = 'Objectif inatteignable ⚠';
+    else if (needed <= 0) box.textContent = 'Objectif déjà atteint ✓';
+    else if (ungraded.length === 1) box.textContent = 'Il vous faut ' + needed.toFixed(1) + '/20 en ' + ungraded[0].name;
+    else box.textContent = 'Moyenne nécessaire sur les composantes restantes : ' + needed.toFixed(1) + '/20';
+    wrap.appendChild(box);
+    return wrap;
+  }
+
+  // ── Component table ──
+  function buildComponentTable(components, subjId) {
+    const table = document.createElement('table'); table.className = 'gr-comp-table';
+    const thead = document.createElement('thead');
+    thead.innerHTML = '<tr><th>Composante</th><th>Coeff.</th><th class="right">Note /20</th></tr>';
+    table.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    components.forEach(comp => {
+      const tr = document.createElement('tr');
+      const hasGrade = comp.grade !== null && comp.grade !== undefined && comp.grade !== '';
+      const nameCell = document.createElement('td'); nameCell.textContent = comp.name;
+      const wCell = document.createElement('td'); wCell.innerHTML = '<span class="gr-weight-tag">' + comp.weight + '%</span>';
+      const iCell = document.createElement('td'); iCell.className = 'right';
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.min = '0'; inp.max = '20'; inp.step = '0.25';
+      inp.className = 'gr-grade-input' + (hasGrade ? ' graded' : '');
+      inp.placeholder = 'Non noté';
+      if (hasGrade) inp.value = comp.grade;
+      inp.addEventListener('input', () => {
+        const v = inp.value.trim();
+        if (v === '') { comp.grade = null; inp.classList.remove('graded'); }
+        else { const n = parseFloat(v); comp.grade = isNaN(n) ? null : Math.min(20, Math.max(0, n)); inp.classList.toggle('graded', comp.grade !== null); }
+        scheduleGradesSave();
+        updateCardDisplays(subjId);
+      });
+      iCell.appendChild(inp);
+      tr.appendChild(nameCell); tr.appendChild(wCell); tr.appendChild(iCell);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    return table;
+  }
+
+  // ── Build subject card ──
+  function buildSubjectCard(subj) {
+    const { avg, formula, f1, f2 } = calcSubjectAvg(subj);
+    const card = document.createElement('div'); card.className = 'gr-card'; card.dataset.id = subj.id;
+
+    // Header
+    const hdr = document.createElement('div'); hdr.className = 'gr-card-hdr';
+    const nameSpan = document.createElement('span'); nameSpan.className = 'gr-card-name'; nameSpan.textContent = subj.name;
+    const ectsSpan = document.createElement('span'); ectsSpan.className = 'gr-ects-badge'; ectsSpan.textContent = subj.credits + ' ECTS';
+    const avgSpan = document.createElement('span'); avgSpan.className = 'gr-card-avg ' + grAvgColor(avg); avgSpan.textContent = grFmt(avg);
+    const s = grSubjStatus(avg);
+    const pfSpan = document.createElement('span'); pfSpan.className = 'gr-pf-badge ' + s;
+    pfSpan.textContent = s === 'pass' ? 'Validé' : s === 'warn' ? 'En danger' : s === 'fail' ? 'Échec' : '—';
+    const editBtn = document.createElement('button'); editBtn.className = 'gr-edit-btn'; editBtn.textContent = '✎';
+    editBtn.addEventListener('click', () => openGradesPanel(subj.id));
+
+    hdr.appendChild(nameSpan); hdr.appendChild(ectsSpan);
+    if (subj.regleMax) { const rb = document.createElement('span'); rb.className = 'gr-regle-badge'; rb.textContent = 'Règle du max'; hdr.appendChild(rb); }
+    if (subj.objectiveGrade) { const ob = document.createElement('span'); ob.className = 'gr-obj-badge'; ob.textContent = 'Obj: ' + subj.objectiveGrade + '/20'; hdr.appendChild(ob); }
+    hdr.appendChild(avgSpan); hdr.appendChild(pfSpan); hdr.appendChild(editBtn);
+    card.appendChild(hdr);
+
+    // Body
+    const body = document.createElement('div'); body.className = 'gr-card-body';
+
+    if (subj.regleMax) {
+      const winNote = document.createElement('div'); winNote.className = 'gr-win-note';
+      winNote.textContent = formula !== null ? 'Formule ' + formula + ' appliquée' : '';
+      body.appendChild(winNote);
+      const fRow = document.createElement('div'); fRow.className = 'gr-formula-row';
+      [0, 1].forEach(fi => {
+        const fComps = subj.regleMaxFormulas[fi];
+        const fAvg = fi === 0 ? f1 : f2;
+        const isWin = formula === fi + 1;
+        const sec = document.createElement('div');
+        sec.className = 'gr-formula-section' + (isWin ? ' winning' : ''); sec.dataset.fi = fi;
+        const lbl = document.createElement('span'); lbl.className = 'gr-formula-lbl' + (isWin ? ' winning' : ''); lbl.dataset.fi = fi;
+        lbl.textContent = 'Formule ' + (fi + 1) + (fAvg !== null ? ' · ' + grFmt(fAvg) : '');
+        sec.appendChild(lbl); sec.appendChild(buildComponentTable(fComps, subj.id));
+        fRow.appendChild(sec);
+      });
+      body.appendChild(fRow);
+    } else {
+      body.appendChild(buildComponentTable(subj.components, subj.id));
+    }
+
+    // Target box
+    const tw = buildTargetBox(subj);
+    if (tw) body.appendChild(tw);
+
+    // Objective input
+    const objRow = document.createElement('div'); objRow.className = 'gr-obj-row';
+    const objLbl = document.createElement('span'); objLbl.textContent = 'Objectif :';
+    const objIn = document.createElement('input');
+    objIn.type = 'number'; objIn.min = '0'; objIn.max = '20'; objIn.step = '0.5';
+    objIn.className = 'gr-grade-input'; objIn.style.width = '70px'; objIn.placeholder = '—';
+    if (subj.objectiveGrade !== null && subj.objectiveGrade !== undefined) objIn.value = subj.objectiveGrade;
+    objIn.addEventListener('input', () => {
+      const v = parseFloat(objIn.value);
+      subj.objectiveGrade = isNaN(v) ? null : Math.min(20, Math.max(0, v));
+      scheduleGradesSave();
+      updateCardDisplays(subj.id);
+    });
+    const objSlash = document.createElement('span'); objSlash.textContent = '/20';
+    objRow.appendChild(objLbl); objRow.appendChild(objIn); objRow.appendChild(objSlash);
+    body.appendChild(objRow);
+
+    card.appendChild(body);
+    return card;
+  }
+
+  // ── Render grades view ──
+  function renderGrades() {
+    const view = document.getElementById('grades-view');
+    view.innerHTML = '';
+    const genAvg = calcGeneralAvg();
+    const totalCred = grades.reduce((s, g) => s + g.credits, 0);
+    const counted = grades.reduce((s, g) => { const {avg} = calcSubjectAvg(g); return s + (avg !== null ? g.credits : 0); }, 0);
+    const gs = genAvg !== null ? grSubjStatus(genAvg) : null;
+
+    // Summary bar
+    const bar = document.createElement('div'); bar.className = 'gr-summary-bar';
+    const avgWrap = document.createElement('div');
+    const avgBig = document.createElement('div'); avgBig.className = 'gr-avg-big ' + grAvgColor(genAvg);
+    avgBig.innerHTML = grFmt(genAvg) + '<span style="font-size:16px;font-weight:400;color:var(--text2)">/20</span>';
+    const avgLbl = document.createElement('div'); avgLbl.className = 'gr-avg-label'; avgLbl.textContent = 'Moyenne générale';
+    avgWrap.appendChild(avgBig); avgWrap.appendChild(avgLbl);
+    bar.appendChild(avgWrap);
+
+    const credInfo = document.createElement('div'); credInfo.className = 'gr-credits-info';
+    credInfo.textContent = counted + '/' + totalCred + ' crédits notés';
+    bar.appendChild(credInfo);
+
+    const stBadge = document.createElement('span'); stBadge.className = 'gr-status-badge gr-overall-status' + (gs ? ' ' + gs : '');
+    stBadge.textContent = gs === 'pass' ? 'Admis' : gs === 'warn' ? 'En danger' : gs === 'fail' ? 'Échec' : '';
+    stBadge.style.display = gs ? '' : 'none';
+    bar.appendChild(stBadge);
+
+    const addBtn = document.createElement('button'); addBtn.className = 'gr-add-subj-btn'; addBtn.textContent = '+ Matière';
+    addBtn.addEventListener('click', () => openGradesPanel(null));
+    bar.appendChild(addBtn);
+    view.appendChild(bar);
+
+    if (!grades.length) {
+      const empty = document.createElement('div'); empty.className = 'empty-state';
+      empty.innerHTML = 'Aucune matière<br><small>Cliquez "+ Matière" pour commencer</small>';
+      view.appendChild(empty);
+      return;
+    }
+    const cards = document.createElement('div'); cards.className = 'gr-cards';
+    grades.forEach(subj => cards.appendChild(buildSubjectCard(subj)));
+    view.appendChild(cards);
+  }
+
+  // ── Grades panel ──
+  let grPanelSubjId = null;
+  let grPanelData = null;
+
+  function openGradesPanel(subjId) {
+    grPanelSubjId = subjId;
+    const subj = subjId ? grades.find(g => g.id === subjId) : null;
+    buildGradesPanel(subj);
+    document.getElementById('gr-panel-overlay').classList.add('open');
+    document.getElementById('gr-panel').classList.add('open');
+    document.getElementById('fab').style.display = 'none';
+  }
+
+  function closeGradesPanel() {
+    document.getElementById('gr-panel-overlay').classList.remove('open');
+    document.getElementById('gr-panel').classList.remove('open');
+    if (tab !== 'grades') document.getElementById('fab').style.display = 'flex';
+  }
+
+  function buildGradesPanel(subj) {
+    grPanelData = subj ? JSON.parse(JSON.stringify(subj)) : {
+      name: '', credits: 3, regleMax: false,
+      components: [{ name: '', weight: 100, grade: null }],
+      regleMaxFormulas: [
+        [{ name: '', weight: 100, grade: null }],
+        [{ name: '', weight: 100, grade: null }]
+      ],
+      objectiveGrade: null
+    };
+    document.getElementById('gr-panel-title').textContent = subj ? 'Modifier la matière' : 'Nouvelle matière';
+    renderGrPanelBody();
+  }
+
+  function renderGrPanelBody() {
+    const body = document.getElementById('gr-panel-body');
+    body.innerHTML = '';
+    const d = grPanelData;
+
+    // Name
+    const nameDiv = document.createElement('div');
+    const nameLbl = document.createElement('label'); nameLbl.className = 'form-lbl'; nameLbl.textContent = 'Nom de la matière *';
+    const nameIn = document.createElement('input'); nameIn.type = 'text'; nameIn.placeholder = 'Ex: Mathématiques'; nameIn.value = d.name;
+    nameIn.addEventListener('input', () => { d.name = nameIn.value; });
+    nameDiv.appendChild(nameLbl); nameDiv.appendChild(nameIn);
+    body.appendChild(nameDiv);
+
+    // Credits segmented control
+    const credDiv = document.createElement('div');
+    const credLbl = document.createElement('label'); credLbl.className = 'form-lbl'; credLbl.textContent = 'Crédits ECTS';
+    const seg = document.createElement('div'); seg.className = 'seg';
+    [3, 6].forEach(v => {
+      const btn = document.createElement('div'); btn.className = 'seg-btn' + (d.credits === v ? ' sel' : '');
+      btn.style.cssText = d.credits === v ? 'background:var(--accent);color:#fff' : '';
+      btn.textContent = v + ' ECTS';
+      btn.addEventListener('click', () => {
+        seg.querySelectorAll('.seg-btn').forEach(b => { b.classList.remove('sel'); b.style.background = ''; b.style.color = ''; });
+        btn.classList.add('sel'); btn.style.background = 'var(--accent)'; btn.style.color = '#fff';
+        d.credits = v;
+      });
+      seg.appendChild(btn);
+    });
+    credDiv.appendChild(credLbl); credDiv.appendChild(seg);
+    body.appendChild(credDiv);
+
+    // Règle du max
+    const rmDiv = document.createElement('div'); rmDiv.style.cssText = 'display:flex;align-items:center;gap:10px';
+    const rmLbl = document.createElement('label'); rmLbl.className = 'form-lbl'; rmLbl.style.cssText = 'margin:0;flex:1'; rmLbl.textContent = 'Règle du max';
+    const rmLabel = document.createElement('label'); rmLabel.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer';
+    const rmChk = document.createElement('input'); rmChk.type = 'checkbox'; rmChk.checked = d.regleMax; rmChk.style.cssText = 'width:auto;cursor:pointer;accent-color:var(--accent)';
+    const rmTxt = document.createElement('span'); rmTxt.style.fontSize = '13px'; rmTxt.textContent = d.regleMax ? 'Activée' : 'Désactivée';
+    rmChk.addEventListener('change', () => { d.regleMax = rmChk.checked; renderGrPanelBody(); });
+    rmLabel.appendChild(rmChk); rmLabel.appendChild(rmTxt);
+    rmDiv.appendChild(rmLbl); rmDiv.appendChild(rmLabel);
+    body.appendChild(rmDiv);
+
+    // Components or formulas
+    if (!d.regleMax) {
+      renderGrCompSection(body, d.components, null);
+    } else {
+      const fRow = document.createElement('div'); fRow.className = 'gr-formulas-row';
+      [0, 1].forEach(fi => {
+        const fp = document.createElement('div'); fp.className = 'gr-formula-panel';
+        const flbl = document.createElement('div'); flbl.className = 'gr-formula-panel-lbl'; flbl.textContent = 'Formule ' + (fi + 1);
+        fp.appendChild(flbl);
+        renderGrCompSection(fp, d.regleMaxFormulas[fi], fi);
+        fRow.appendChild(fp);
+      });
+      body.appendChild(fRow);
+    }
+
+    // Objective
+    const objDiv = document.createElement('div');
+    const objLbl = document.createElement('label'); objLbl.className = 'form-lbl'; objLbl.textContent = 'Objectif de note (optionnel)';
+    const objWrap = document.createElement('div'); objWrap.style.cssText = 'display:flex;align-items:center;gap:8px';
+    const objIn = document.createElement('input'); objIn.type = 'number'; objIn.min = '0'; objIn.max = '20'; objIn.step = '0.5';
+    objIn.placeholder = 'Ex: 14'; objIn.style.width = '100px';
+    if (d.objectiveGrade !== null && d.objectiveGrade !== undefined) objIn.value = d.objectiveGrade;
+    objIn.addEventListener('input', () => { const v = parseFloat(objIn.value); d.objectiveGrade = isNaN(v) ? null : Math.min(20, Math.max(0, v)); });
+    const objSlash = document.createElement('span'); objSlash.textContent = '/20'; objSlash.style.cssText = 'color:var(--text2);font-size:13px';
+    objWrap.appendChild(objIn); objWrap.appendChild(objSlash);
+    objDiv.appendChild(objLbl); objDiv.appendChild(objWrap);
+    body.appendChild(objDiv);
+
+    // Actions
+    const actDiv = document.createElement('div'); actDiv.className = 'form-actions';
+    if (grPanelSubjId) {
+      const delBtn = document.createElement('button'); delBtn.className = 'btn-del'; delBtn.textContent = 'Supprimer';
+      delBtn.addEventListener('click', deleteGradesSubject);
+      actDiv.appendChild(delBtn);
+    }
+    const saveBtn = document.createElement('button'); saveBtn.className = 'btn-save'; saveBtn.textContent = 'Enregistrer';
+    saveBtn.addEventListener('click', saveGradesPanel);
+    actDiv.appendChild(saveBtn);
+    body.appendChild(actDiv);
+  }
+
+  function renderGrCompSection(container, components, formulaIdx) {
+    const existing = container.querySelector('.gr-comp-section');
+    if (existing) existing.remove();
+    const section = document.createElement('div'); section.className = 'gr-comp-section';
+
+    const ws = components.reduce((s, c) => s + (parseFloat(c.weight) || 0), 0);
+    const hdrRow = document.createElement('div'); hdrRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px';
+    const hdrLbl = document.createElement('label'); hdrLbl.className = 'form-lbl'; hdrLbl.style.margin = '0'; hdrLbl.textContent = 'Composantes';
+    const sumBadge = document.createElement('span'); sumBadge.className = 'gr-weight-sum ' + (Math.abs(ws - 100) < 0.01 ? 'ok' : 'bad'); sumBadge.textContent = ws + '%';
+    hdrRow.appendChild(hdrLbl); hdrRow.appendChild(sumBadge);
+    section.appendChild(hdrRow);
+
+    const list = document.createElement('div'); list.className = 'gr-comp-list';
+    components.forEach((comp, ci) => {
+      const row = document.createElement('div'); row.className = 'gr-comp-row-edit';
+      const nameIn = document.createElement('input'); nameIn.type = 'text'; nameIn.placeholder = 'Nom'; nameIn.value = comp.name; nameIn.style.flex = '1';
+      nameIn.addEventListener('input', () => { comp.name = nameIn.value; });
+      const wIn = document.createElement('input'); wIn.type = 'number'; wIn.min = '0'; wIn.max = '100'; wIn.className = 'weight-in'; wIn.placeholder = '%'; wIn.value = comp.weight;
+      wIn.addEventListener('input', () => {
+        comp.weight = parseFloat(wIn.value) || 0;
+        const newWs = components.reduce((s, c) => s + (parseFloat(c.weight) || 0), 0);
+        sumBadge.textContent = newWs + '%';
+        sumBadge.className = 'gr-weight-sum ' + (Math.abs(newWs - 100) < 0.01 ? 'ok' : 'bad');
+      });
+      row.appendChild(nameIn); row.appendChild(wIn);
+      if (components.length > 1) {
+        const rmBtn = document.createElement('button'); rmBtn.className = 'gr-remove-btn'; rmBtn.textContent = '✕';
+        rmBtn.addEventListener('click', () => { components.splice(ci, 1); renderGrCompSection(container, components, formulaIdx); });
+        row.appendChild(rmBtn);
+      }
+      list.appendChild(row);
+    });
+    section.appendChild(list);
+
+    if (components.length < 6) {
+      const addBtn = document.createElement('button'); addBtn.className = 'gr-add-comp-btn'; addBtn.textContent = '+ Ajouter une composante';
+      addBtn.addEventListener('click', () => {
+        const curWs = components.reduce((s, c) => s + (parseFloat(c.weight) || 0), 0);
+        components.push({ name: '', weight: Math.max(0, Math.round(100 - curWs)), grade: null });
+        renderGrCompSection(container, components, formulaIdx);
+      });
+      section.appendChild(addBtn);
+    }
+    container.appendChild(section);
+  }
+
+  function saveGradesPanel() {
+    const d = grPanelData;
+    if (!d.name.trim()) { showToast('⚠ Le nom est requis'); return; }
+    if (!d.regleMax) {
+      const ws = d.components.reduce((s, c) => s + (parseFloat(c.weight) || 0), 0);
+      if (Math.abs(ws - 100) > 0.01) { showToast('⚠ Les coefficients doivent totaliser 100%'); return; }
+      if (d.components.some(c => !c.name.trim())) { showToast('⚠ Nommez toutes les composantes'); return; }
+    } else {
+      for (let fi = 0; fi < 2; fi++) {
+        const ws = d.regleMaxFormulas[fi].reduce((s, c) => s + (parseFloat(c.weight) || 0), 0);
+        if (Math.abs(ws - 100) > 0.01) { showToast('⚠ Formule ' + (fi + 1) + ' : coefficients ≠ 100%'); return; }
+        if (d.regleMaxFormulas[fi].some(c => !c.name.trim())) { showToast('⚠ Formule ' + (fi + 1) + ' : nommez toutes les composantes'); return; }
+      }
+    }
+    if (grPanelSubjId) {
+      const idx = grades.findIndex(g => g.id === grPanelSubjId);
+      if (idx !== -1) grades[idx] = { ...d, id: grPanelSubjId };
+    } else {
+      grades.push({ ...d, id: genId() });
+    }
+    saveGrades();
+    closeGradesPanel();
+    renderGrades();
+  }
+
+  function deleteGradesSubject() {
+    if (!confirm('Supprimer cette matière et toutes ses notes ?')) return;
+    grades = grades.filter(g => g.id !== grPanelSubjId);
+    saveGrades();
+    closeGradesPanel();
+    renderGrades();
+  }
+
+  document.getElementById('gr-panel-overlay').addEventListener('click', closeGradesPanel);
+  document.getElementById('gr-panel-back').addEventListener('click', closeGradesPanel);
 
   /* ── Initial render ── */
   renderWeek();
